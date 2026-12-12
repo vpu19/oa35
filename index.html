@@ -72,6 +72,8 @@ td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left}
 <p id="lvl" style="margin:8px 0 0"></p>
 <p class="mut" id="sum" style="margin:4px 0 0"></p>
 </div>
+<p id="snd" class="mut"></p>
+<div class="row" style="margin:0 0 8px"><button class="sec hide" id="rs">Надіслати ще раз</button></div>
 <h2>За темами</h2>
 <table id="tb"></table>
 <h2>Розбір помилок</h2>
@@ -153,12 +155,22 @@ function finish(){
   var n=$("nm").value.trim();
   $("who").textContent=(n?n:"Учень")+" · "+new Date().toLocaleString("uk-UA");
   $("tb").innerHTML="<tr><th>Тема</th><th>Правильно</th></tr>"+by.map(function(b,i){return"<tr><td>"+T[i]+"</td><td>"+b[0]+" з "+b[1]+"</td></tr>"}).join("");
-  show("res");
+  LR=[n,m];show("res");sendResult();
+}
+var LR=[],FU="https://docs.google.com/forms/d/e/1FAIpQLSdMmutp0wSxve7X4nXubkAN1DODJgYBkvCow7bABJ66UJZONA/formResponse";
+function sendResult(){
+  var st=$("snd"),rs=$("rs");rs.classList.add("hide");st.textContent="Надсилаємо результат…";
+  function bad(){st.textContent="Не вдалося відправити результат. Перевірте інтернет і натисніть «Надіслати ще раз», а також зробіть скріншот цього екрана.";rs.classList.remove("hide")}
+  try{
+    fetch(FU,{method:"POST",mode:"no-cors",body:new URLSearchParams({"entry.1597076857":LR[0],"entry.678987408":String(LR[1])})})
+      .then(function(){st.textContent="Результат відправлено вчителю. Про всяк випадок зробіть скріншот цього екрана."}).catch(bad);
+  }catch(e){bad()}
 }
 $("go").onclick=function(){var n=$("nm");if(!n.value.trim()){n.style.borderColor="#B3261E";n.placeholder="Введіть прізвище та ім’я";n.focus();return}start()};
 $("prev").onclick=function(){if(cur>0){cur--;draw()}};
 $("next").onclick=function(){if(cur<S[sec].length-1){cur++;draw()}else endSec()};
 $("skip").onclick=nextSec;
+$("rs").onclick=function(){sendResult()};
 $("again").onclick=function(){clearInterval(iv);show("start")};
 </script>
 </body>
